@@ -26,6 +26,14 @@ struct Money: Hashable, Sendable {
         )
         return (minorUnits < 0 ? "-" : "") + currency.symbol + digits
     }
+
+    /// For VoiceOver, which can't read "S/" well: `2,354.50 Peruvian soles`.
+    var spoken: String {
+        let amount = Decimal(minorUnits) / 100
+        return amount.formatted(
+            .currency(code: currency.rawValue).presentation(.fullName).locale(Locale(identifier: "en_US"))
+        )
+    }
 }
 
 extension Money {

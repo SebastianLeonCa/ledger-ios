@@ -83,30 +83,40 @@ private struct AccountSection: View {
                 Text(account.money.formatted)
                     .font(.largeTitle.weight(.semibold))
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
             }
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Balance: \(account.money.spoken)")
 
+            // Each account repeats these buttons, so their labels say which account they act on.
             Button("Transfer", action: onTransfer)
+                .accessibilityLabel("Transfer from \(account.currency.rawValue) account")
             NavigationLink("History", value: account)
-            CopyIDButton(id: account.id)
+                .accessibilityLabel("History of \(account.currency.rawValue) account")
+            CopyIDButton(account: account)
         } footer: {
             Button(isDepositing ? "Adding…" : "Add test money", action: onAddTestMoney)
                 .font(.footnote)
+                .frame(minHeight: 44)
                 .disabled(isDepositing)
+                .accessibilityLabel("Add test money to \(account.currency.rawValue) account")
         }
     }
 }
 
 private struct CopyIDButton: View {
-    let id: UUID
+    let account: Account
     @State private var copies = 0
     @State private var isCopied = false
 
     var body: some View {
         Button(isCopied ? "Copied" : "Copy my account ID") {
-            UIPasteboard.general.string = id.apiString
+            UIPasteboard.general.string = account.id.apiString
+            AccessibilityNotification.Announcement("Copied").post()
             copies += 1
         }
+        .accessibilityLabel("Copy my \(account.currency.rawValue) account ID")
         .task(id: copies) {
             guard copies > 0 else { return }
             isCopied = true

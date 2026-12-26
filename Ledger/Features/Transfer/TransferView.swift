@@ -37,7 +37,8 @@ struct TransferView: View {
             }
             Section("To") {
                 HStack {
-                    TextField("Destination account ID", text: $model.destination)
+                    // Grows to show the whole ID, so the user can check it before sending.
+                    TextField("Destination account ID", text: $model.destination, axis: .vertical)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     PasteButton(payloadType: String.self) { strings in

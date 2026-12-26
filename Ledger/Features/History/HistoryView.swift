@@ -52,19 +52,26 @@ struct HistoryView: View {
 
 private struct TransactionRow: View {
     let transaction: Transaction
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        // Side by side doesn't fit at the accessibility text sizes.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+
+        layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(transaction.title)
                 Text(transaction.createdAt, format: .dateTime.day().month().year().hour().minute())
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
             Text((transaction.amount > 0 ? "+" : "") + transaction.money.formatted)
                 .monospacedDigit()
                 .foregroundStyle(transaction.amount > 0 ? Color.accentColor : .primary)
+                .accessibilityLabel(transaction.money.spoken)
         }
         .accessibilityElement(children: .combine)
     }

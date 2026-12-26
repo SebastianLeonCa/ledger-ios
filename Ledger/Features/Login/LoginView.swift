@@ -42,6 +42,7 @@ struct LoginView: View {
         } footer: {
             Button("Use demo account", action: model.useDemoAccount)
                 .font(.footnote)
+                .frame(minHeight: 44)
         }
     }
 
@@ -53,6 +54,7 @@ struct LoginView: View {
                 Text("Enter the 6-digit code from your authenticator app.")
                 Button("Use another account", action: model.startOver)
                     .font(.footnote)
+                    .frame(minHeight: 44)
             }
         }
     }

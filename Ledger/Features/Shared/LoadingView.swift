@@ -47,5 +47,9 @@ struct ErrorText: View {
         Label(message, systemImage: "exclamationmark.circle")
             .font(.callout)
             .foregroundStyle(.red)
+            .onChange(of: message, initial: true) {
+                // VoiceOver doesn't notice text that appears away from the focused control.
+                AccessibilityNotification.Announcement(message).post()
+            }
     }
 }

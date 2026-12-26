@@ -15,6 +15,11 @@ struct MoneyTests {
         #expect(Money(minorUnits: minorUnits, currency: currency).formatted == expected)
     }
 
+    @Test func spellsTheCurrencyForVoiceOver() {
+        #expect(Money(minorUnits: 235_450, currency: .pen).spoken == "2,354.50 Peruvian soles")
+        #expect(Money(minorUnits: -100, currency: .usd).spoken == "-1.00 US dollars")
+    }
+
     @Test(arguments: [("10", 1_000), ("10.5", 1_050), ("10,50", 1_050), (" 0.05 ", 5), ("2354.50", 235_450)])
     func parsesUserInput(text: String, expected: Int) {
         #expect(Money(userInput: text, currency: .pen)?.minorUnits == expected)
