@@ -37,7 +37,7 @@ struct LedgerService: Sendable {
     }
 }
 
-private extension APIError {
+extension APIError {
     /// Failures where the outcome is unknown or temporary. Business errors (4xx) are final: the
     /// server stores them with the key and would repeat the same answer.
     var isWorthRetrying: Bool {
@@ -46,6 +46,18 @@ private extension APIError {
         case .problem(let problem, _): problem.code == .requestInProgress || problem.status >= 500
         case .unexpectedResponse(let status): status >= 500
         case .sessionExpired: false
+        }
+    }
+}
+
+extension Error {
+    /// Whether the server definitely rejected the operation, so trying again needs a new
+    /// Idempotency-Key. In any other case the money may have moved: keep the key.
+    var isFinalRejection: Bool {
+        guard let error = self as? APIError, case .problem(let problem, _) = error else { return false }
+        switch problem.code {
+        case .stepUpRequired, .rateLimited, .unauthorized: return false
+        default: return !error.isWorthRetrying
         }
     }
 }

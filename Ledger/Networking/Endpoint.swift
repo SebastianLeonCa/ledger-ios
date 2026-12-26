@@ -34,6 +34,10 @@ extension Endpoint where Response == Tokens {
 }
 
 extension Endpoint where Response == NoContent {
+    static var health: Self {
+        Endpoint(method: .get, path: "health")
+    }
+
     static func logout(token: String) -> Self {
         Endpoint(method: .post, path: "api/v1/auth/logout", body: ["refreshToken": token])
     }

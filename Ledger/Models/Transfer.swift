@@ -1,6 +1,6 @@
 import Foundation
 
-struct TransferRequest: Encodable, Sendable {
+struct TransferRequest: Encodable, Equatable, Sendable {
     let fromAccountId: UUID
     let toAccountId: UUID
     let amount: Int

@@ -10,9 +10,14 @@ actor Session {
     private var accessToken: String?
     private var refreshTask: Task<String, any Error>?
 
+    /// Emits when the server ends the session, so the app can go back to the login from any screen.
+    nonisolated let expirations: AsyncStream<Void>
+    private let expirationsContinuation: AsyncStream<Void>.Continuation
+
     init(client: APIClient = APIClient(), store: any TokenStore = KeychainTokenStore()) {
         self.client = client
         self.store = store
+        (expirations, expirationsContinuation) = AsyncStream.makeStream()
     }
 
     /// Whether there is a saved session. The server may still reject it.
@@ -37,15 +42,19 @@ actor Session {
         try save(await client.send(.verifyMFA(token: challenge.mfaToken, code: code)))
     }
 
-    /// Always ends the local session, even if the server can't be reached to revoke the token.
-    func logout() async throws {
+    /// Ends the local session right away and revokes the token in the background, so a slow server
+    /// doesn't hold up the user. The returned task ends when the server has been told.
+    @discardableResult
+    func logout() async throws -> Task<Void, Never> {
         // A refresh in flight would save a new token after we delete the current one.
         _ = try? await refreshTask?.value
         let token = try? store.load()
         accessToken = nil
         try store.delete()
-        if let token {
-            _ = try? await client.send(.logout(token: token))
+        return Task { [client] in
+            if let token {
+                _ = try? await client.send(.logout(token: token))
+            }
         }
     }
 
@@ -94,6 +103,7 @@ actor Session {
             return tokens.accessToken
         } catch let error as APIError where error.code == .invalidRefreshToken {
             try store.delete()
+            expirationsContinuation.yield()
             throw APIError.sessionExpired
         }
     }

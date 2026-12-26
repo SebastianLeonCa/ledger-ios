@@ -110,6 +110,8 @@ struct SessionTests {
             return
         }
         #expect(store.load() == nil)
+        var expirations = session.expirations.makeAsyncIterator()
+        #expect(await expirations.next() != nil)
     }
 
     @Test func aNetworkFailureDuringRefreshKeepsTheSession() async {
@@ -151,7 +153,7 @@ struct SessionTests {
         while server.requests(to: Self.refreshPath).isEmpty {
             try await Task.sleep(for: .milliseconds(5))
         }
-        try await session.logout()
+        try await session.logout().value
         _ = try? await accounts
 
         #expect(store.load() == nil)

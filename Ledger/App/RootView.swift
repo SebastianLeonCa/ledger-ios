@@ -1,15 +1,20 @@
 import SwiftUI
 
 struct RootView: View {
-    var body: some View {
-        ContentUnavailableView(
-            "Ledger",
-            systemImage: "building.columns",
-            description: Text("Accounts and transfers are coming soon.")
-        )
-    }
-}
+    @Bindable var model: AppModel
 
-#Preview {
-    RootView()
+    var body: some View {
+        Group {
+            switch model.phase {
+            case .launching:
+                ProgressView()
+            case .loggedOut:
+                LoginView(session: model.session, notice: model.notice, onLogin: model.didLogIn)
+            case .loggedIn:
+                AccountsView(service: model.service, onLogOut: model.logOut)
+            }
+        }
+        .task { await model.run() }
+        .alert("Couldn't log out. Please try again.", isPresented: $model.logOutFailed) {}
+    }
 }

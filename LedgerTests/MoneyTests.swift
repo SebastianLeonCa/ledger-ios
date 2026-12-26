@@ -14,4 +14,14 @@ struct MoneyTests {
     func formatsMinorUnits(minorUnits: Int, currency: Currency, expected: String) {
         #expect(Money(minorUnits: minorUnits, currency: currency).formatted == expected)
     }
+
+    @Test(arguments: [("10", 1_000), ("10.5", 1_050), ("10,50", 1_050), (" 0.05 ", 5), ("2354.50", 235_450)])
+    func parsesUserInput(text: String, expected: Int) {
+        #expect(Money(userInput: text, currency: .pen)?.minorUnits == expected)
+    }
+
+    @Test(arguments: ["", "0", "0.00", "abc", "-5", "1.234", "1,000", "1.2.3", ".50", "9999999999999", "١٠"])
+    func rejectsAmbiguousOrInvalidInput(text: String) {
+        #expect(Money(userInput: text, currency: .pen) == nil)
+    }
 }

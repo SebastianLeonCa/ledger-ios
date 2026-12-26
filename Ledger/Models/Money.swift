@@ -27,3 +27,17 @@ struct Money: Hashable, Sendable {
         return (minorUnits < 0 ? "-" : "") + currency.symbol + digits
     }
 }
+
+extension Money {
+    /// Parses what the user types: `10`, `10.5` or `10,50` → `1050`. Returns nil for anything
+    /// else, zero included, instead of guessing.
+    init?(userInput: String, currency: Currency) {
+        let text = userInput.trimmingCharacters(in: .whitespaces)
+        guard let match = text.wholeMatch(of: /([0-9]{1,12})(?:[.,]([0-9]{1,2}))?/),
+              let units = Int(match.1) else { return nil }
+        let cents = Int((match.2 ?? "").padding(toLength: 2, withPad: "0", startingAt: 0)) ?? 0
+        let minorUnits = units * 100 + cents
+        guard minorUnits > 0 else { return nil }
+        self.init(minorUnits: minorUnits, currency: currency)
+    }
+}
