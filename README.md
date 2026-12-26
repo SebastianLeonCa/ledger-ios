@@ -5,7 +5,7 @@
 A minimal SwiftUI client for [ledger-api](https://github.com/SebastianLeonCa/ledger-api), a payments
 backend with a double-entry ledger. No third-party dependencies.
 
-> Work in progress: the project setup is done; networking and screens come next.
+> Work in progress: login, accounts, history and transfers work; screenshots and a demo video come next.
 
 ## Requirements
 
