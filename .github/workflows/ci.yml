@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Build and test
+        run: |
+          xcodebuild test \
+            -project Ledger.xcodeproj \
+            -scheme Ledger \
+            -destination 'platform=iOS Simulator,name=iPhone 17e,OS=27.0'
