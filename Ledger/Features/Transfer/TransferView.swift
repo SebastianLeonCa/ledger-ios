@@ -4,6 +4,9 @@ struct TransferView: View {
     let onCompleted: () -> Void
     @State private var model: TransferModel
     @Environment(\.dismiss) private var dismiss
+    @FocusState private var focusedField: Field?
+
+    private enum Field { case amount, destination, code }
 
     init(service: LedgerService, source: Account, onCompleted: @escaping () -> Void) {
         self.onCompleted = onCompleted
@@ -41,6 +44,7 @@ struct TransferView: View {
                 if model.needsCode {
                     Section {
                         CodeField(code: $model.code)
+                            .focused($focusedField, equals: .code)
                     } footer: {
                         Text("""
                             Large transfers need a code from your authenticator app. Accounts without \
@@ -70,7 +74,12 @@ struct TransferView: View {
                 .listRowBackground(Color.clear)
             }
         }
+        .scrollDismissesKeyboard(.interactively)
         .disabled(model.isSending)
+        .onChange(of: model.code) {
+            // The number pad has no return key and covers Send.
+            if model.code.count == 6 { focusedField = nil }
+        }
         .onChange(of: model.destination) { model.transferEdited() }
         .onChange(of: model.amount) { model.transferEdited() }
     }
@@ -85,6 +94,7 @@ struct TransferView: View {
                 TextField("0.00", text: $model.amount)
                     .font(Theme.amount(.largeTitle))
                     .keyboardType(.decimalPad)
+                    .focused($focusedField, equals: .amount)
                     .accessibilityLabel("Amount in \(model.source.currency.rawValue)")
             }
             .padding(.vertical, 4)
@@ -105,6 +115,7 @@ struct TransferView: View {
                 TextField("Destination account ID", text: $model.destination, axis: .vertical)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .focused($focusedField, equals: .destination)
                 PasteButton(payloadType: String.self) { strings in
                     guard let text = strings.first else { return }
                     Task { @MainActor in model.destination = text }
@@ -119,6 +130,8 @@ struct TransferView: View {
     }
 
     private func send() {
+        // The answer may add a code field, which the keyboard would cover.
+        focusedField = nil
         Task {
             await model.send()
             if model.completed != nil { onCompleted() }
