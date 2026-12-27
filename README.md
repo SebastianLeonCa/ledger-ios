@@ -9,9 +9,9 @@ backend with a double-entry ledger. It handles what a banking app has to get rig
 without races**, **transfers that are safe to retry**, and **errors the UI can act on**.
 No third-party dependencies.
 
-| Accounts | Transfer | History | Dark mode |
-| --- | --- | --- | --- |
-| <img src="docs/images/accounts.png" width="200" alt="Accounts with their balances"> | <img src="docs/images/transfer.png" width="200" alt="Transfer form"> | <img src="docs/images/history.png" width="200" alt="Transaction history"> | <img src="docs/images/accounts-dark.png" width="200" alt="Accounts in dark mode"> |
+| Login | Accounts | Transfer | History | Dark mode |
+| --- | --- | --- | --- | --- |
+| <img src="docs/images/login.png" width="160" alt="Login screen with a wallet illustration"> | <img src="docs/images/accounts.png" width="160" alt="Accounts with their balances"> | <img src="docs/images/transfer.png" width="160" alt="Transfer form"> | <img src="docs/images/history.png" width="160" alt="Transactions grouped by day"> | <img src="docs/images/accounts-dark.png" width="160" alt="Accounts in dark mode"> |
 
 ## Try it
 
