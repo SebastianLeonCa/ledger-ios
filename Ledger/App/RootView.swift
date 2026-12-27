@@ -7,7 +7,7 @@ struct RootView: View {
         Group {
             switch model.phase {
             case .launching:
-                ProgressView()
+                ProgressView().themedScreen()
             case .loggedOut:
                 LoginView(session: model.session, notice: model.notice, onLogin: model.didLogIn)
             case .loggedIn:

@@ -4,11 +4,33 @@ import Observation
 @MainActor
 @Observable
 final class HistoryModel {
+    struct Day: Identifiable {
+        let date: Date
+        var transactions: [Transaction]
+
+        var id: Date { date }
+    }
+
     /// nil until the first page loads.
     private(set) var transactions: [Transaction]?
     /// nil when there are no more pages.
     private(set) var nextCursor: String?
     private(set) var errorMessage: String?
+
+    /// The transactions by day, in the order the API sends them: newest first.
+    var days: [Day] {
+        let calendar = Calendar.current
+        var days: [Day] = []
+        for transaction in transactions ?? [] {
+            let date = calendar.startOfDay(for: transaction.createdAt)
+            if days.last?.date == date {
+                days[days.count - 1].transactions.append(transaction)
+            } else {
+                days.append(Day(date: date, transactions: [transaction]))
+            }
+        }
+        return days
+    }
 
     private let service: LedgerService
     private let accountID: UUID

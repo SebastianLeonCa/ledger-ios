@@ -11,7 +11,7 @@ struct LoadingView: View {
             if isSlow {
                 Text("Waking up the server… This can take a minute or two.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.textSecondary)
                     .multilineTextAlignment(.center)
             }
         }
@@ -28,14 +28,12 @@ struct LoadFailedView: View {
     let retry: () async -> Void
 
     var body: some View {
-        ContentUnavailableView {
-            Label("Couldn't load", systemImage: "exclamationmark.triangle")
-        } description: {
-            Text(message)
-        } actions: {
+        IllustratedMessage(kind: .cloud, title: "Couldn't load", message: message) {
             Button("Try again") {
                 Task { await retry() }
             }
+            .buttonStyle(PrimaryButtonStyle())
+            .frame(maxWidth: 220)
         }
     }
 }
@@ -46,7 +44,7 @@ struct ErrorText: View {
     var body: some View {
         Label(message, systemImage: "exclamationmark.circle")
             .font(.callout)
-            .foregroundStyle(.red)
+            .foregroundStyle(Theme.negative)
             .onChange(of: message, initial: true) {
                 // VoiceOver doesn't notice text that appears away from the focused control.
                 AccessibilityNotification.Announcement(message).post()

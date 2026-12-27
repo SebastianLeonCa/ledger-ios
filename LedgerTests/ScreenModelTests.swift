@@ -143,11 +143,11 @@ struct TransferModelTests {
 
 @MainActor
 struct HistoryModelTests {
-    private func page(_ amounts: [Int], next: String?) -> MockServer.Response {
+    private func page(_ amounts: [Int], next: String?, createdAt: String = "2026-12-23T22:55:42Z") -> MockServer.Response {
         let items = amounts.map {
             """
             {"postingId":"\(UUID().uuidString)","journalEntryId":"\(UUID().uuidString)","type":"DEPOSIT",\
-            "amount":\($0),"currency":"PEN","description":null,"createdAt":"2026-12-23T22:55:42Z"}
+            "amount":\($0),"currency":"PEN","description":null,"createdAt":"\(createdAt)"}
             """
         }
         let cursor = next.map { "\"\($0)\"" } ?? "null"
@@ -166,6 +166,21 @@ struct HistoryModelTests {
         #expect(model.transactions?.map(\.amount) == [1, 2, 3])
         #expect(model.nextCursor == nil)
         #expect(server.requests.filter { $0.path.hasSuffix("/transactions") }.count == 2)
+    }
+
+    @Test func groupsByDayAcrossPages() async {
+        let server = makeServer("/transactions", [
+            page([1, 2], next: "c1"),
+            page([3], next: "c2"),
+            page([4], next: nil, createdAt: "2026-12-20T22:55:42Z"),
+        ])
+        let model = HistoryModel(service: makeService(server), accountID: accountID)
+
+        await model.loadFirstPage()
+        await model.loadNextPage()
+        await model.loadNextPage()
+
+        #expect(model.days.map { $0.transactions.map(\.amount) } == [[1, 2, 3], [4]])
     }
 
     @Test func aFailedPageKeepsTheListAndCanBeRetried() async {
