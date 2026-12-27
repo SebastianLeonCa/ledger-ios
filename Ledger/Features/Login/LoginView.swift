@@ -6,7 +6,7 @@ struct LoginView: View {
     @State private var model: LoginModel
     @FocusState private var focusedField: Field?
 
-    private enum Field { case email, password }
+    private enum Field { case email, password, code }
 
     init(session: Session, notice: String?, onLogin: @escaping () -> Void) {
         self.notice = notice
@@ -59,6 +59,10 @@ struct LoginView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .disabled(model.isLoading)
+        .onChange(of: model.code) {
+            // The number pad has no return key and may cover Verify.
+            if model.code.count == 6 { focusedField = nil }
+        }
         .themedScreen()
     }
 
@@ -100,6 +104,7 @@ struct LoginView: View {
     private var codeField: some View {
         VStack(alignment: .leading, spacing: 8) {
             CodeField(code: $model.code)
+                .focused($focusedField, equals: .code)
                 .card(padding: 14, cornerRadius: 14)
             Text("Enter the 6-digit code from your authenticator app.")
                 .font(.footnote)
@@ -108,6 +113,7 @@ struct LoginView: View {
     }
 
     private func submit() {
+        focusedField = nil
         Task {
             if await model.submit() { onLogin() }
         }
